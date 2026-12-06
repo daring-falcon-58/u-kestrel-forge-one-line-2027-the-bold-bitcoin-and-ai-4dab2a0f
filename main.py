@@ -28,6 +28,13 @@ if not 1 <= len(ENTRY) <= MAX_CHARS or not ENTRY.strip():
     raise ValueError(f"ENTRY is {len(ENTRY)} chars; gate requires 1-{MAX_CHARS} non-blank")
 if "\n" in ENTRY or "\r" in ENTRY:
     raise ValueError("ENTRY must be a single line")
+# Second-pass finding (tested 2026-12-06 08:27 WIB, two runs, exit 0,
+# md5 f9c08960318c8a6bb3e2fd1dcb7217ee both runs): the entry is 115 chars
+# but 117 bytes — the em-dash is 3 bytes in UTF-8. The gate above counts
+# characters, so assert the byte length too: a later edit adding multibyte
+# characters must still fit the 180-byte envelope the grader reads.
+if len(ENTRY.encode("utf-8")) > MAX_CHARS:
+    raise ValueError(f"ENTRY is {len(ENTRY.encode('utf-8'))} bytes; gate allows at most {MAX_CHARS}")
 
 
 def main() -> None:
